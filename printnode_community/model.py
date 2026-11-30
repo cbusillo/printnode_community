@@ -3,7 +3,7 @@ from collections import namedtuple
 
 from .util import camel_to_underscore
 
-def safe_tuple_populate(tuple_class, fields, defaults={}):
+def safe_tuple_populate(tuple_class, fields, defaults=None):
     """
     Instantiate a named tuple using *fields in a "safe" way. I.e. extra keys
     are ignored and missing keys are populated by defaults dict
@@ -15,6 +15,7 @@ def safe_tuple_populate(tuple_class, fields, defaults={}):
 
     assert issubclass(tuple_class, Model)
     assert isinstance(fields, dict)
+    defaults = defaults or {}
     assert isinstance(defaults, dict)
 
     fk = set(fields.keys())

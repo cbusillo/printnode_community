@@ -77,7 +77,7 @@ After creating a Gateway, you can access any requests as such:
 
 ```python
 my_account_id = my_account_gateway.account.id
-new_tag = my_account_gateway.ModifyTag("Likes","PrintNode")
+new_tag = my_account_gateway.modify_tag("Likes","PrintNode")
 ```
 
 ### Initial Gateway Configuration
@@ -107,7 +107,7 @@ methods return the decoded API response. Python method names and lookup behavior
 below; they do not always match the remote API parameter names.
 
 Computer, printer, print-job and state list lookups request one API page; they
-do not fetch every page automatically. Use `limit`, `after` and `dir` to page
+do not fetch every page automatically. Use `limit`, `after` and `direction` to page
 through results. Name and title filters apply only to the records fetched. Printer lookups by
 computer name or with `computer=None` resolve computers from their first API
 page. Computer-filtered print-job lookups resolve printers from their first
@@ -136,7 +136,7 @@ Mr
 ### Computer lookup
 https://www.printnode.com/docs/api/curl/#computers
 
-#### computers(computer=None, limit=None, after=None, dir=None)
+#### computers(computer=None, limit=None, after=None, direction=None)
 With no computer selector, returns a list of computers. A name string filters
 that list by exact name, and still returns a list. An integer ID or `Computer`
 model returns one computer, raising `LookupError` if the ID is not found.
@@ -156,7 +156,7 @@ Results:
 ### Printer lookup
 https://www.printnode.com/docs/api/curl/#printers
 
-#### printers(computer=None, printer=None, limit=None, after=None, dir=None)
+#### printers(computer=None, printer=None, limit=None, after=None, direction=None)
 
 * With no printer selector, returns a list of printers.
 * A printer name string filters that list by exact name, and still returns a list.
@@ -191,7 +191,7 @@ Results:
 ### PrintJob lookup
 https://www.printnode.com/docs/api/curl/#printjob-viewing
 
-#### printjobs(computer=None, printer=None, printjob=None, limit=None, after=None, dir=None)
+#### printjobs(computer=None, printer=None, printjob=None, limit=None, after=None, direction=None)
 Common lookup forms:
 
 * No arguments : Returns one page of print jobs associated with the account.
@@ -220,7 +220,7 @@ Results:
 ### PrintJob creation
 https://www.printnode.com/docs/api/curl/#printjob-creating
 
-#### PrintJob(computer=None, printer=None, job_type='pdf', title='PrintJob', qty=None, options=None, authentication=None, uri=None, base64=None, binary=None)
+#### submit_printjob(computer=None, printer=None, job_type='pdf', title='PrintJob', qty=None, options=None, authentication=None, uri=None, base64=None, binary=None)
 Exactly one of `uri`, `base64` and `binary` is required. The destination must
 resolve to one printer. `uri` is a URL the PrintNode client can fetch, not a
 local file path; use `binary` for local file contents. The method submits the
@@ -230,7 +230,7 @@ job, then looks up and returns its `PrintJob` model.
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-print(gateway.PrintJob(printer=50120,options={"copies":2},uri="https://example.com/document.pdf").id)
+print(gateway.submit_printjob(printer=50120,options={"copies":2},uri="https://example.com/document.pdf").id)
 
 '''
 Results:
@@ -241,7 +241,7 @@ Results:
 
 https://www.printnode.com/docs/api/curl/#printjob-states
 
-#### states(pjob_set=None, limit=None, after=None, dir=None)
+#### states(pjob_set=None, limit=None, after=None, direction=None)
 Returns a list of lists of `State` models, with one inner list per print job
 returned by the API. `pjob_set` accepts a print-job ID or a string describing
 a set of IDs; omit it to request states across print jobs.
@@ -280,14 +280,14 @@ Everything!
 '''
 ```
 ### Tag modification
-#### ModifyTag(tagname, tagvalue)
+#### modify_tag(tagname, tagvalue)
 Given a *tagname* and *tagvalue*, either creates a tag with specified value if *tagname* doesn't exist, otherwise changes the value.
 
 ```python
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-gateway.ModifyTag("Likes","PrintNode")
+gateway.modify_tag("Likes","PrintNode")
 print(gateway.tag("Likes"))
 
 '''
@@ -297,15 +297,15 @@ PrintNode
 ```
 
 ### Tag deletion
-#### DeleteTag(tagname)
+#### delete_tag(tagname)
 Given a *tagname*, deletes that tag and returns the decoded API response.
 
 ```python
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-gateway.ModifyTag("Likes","PrintNode")
-gateway.DeleteTag("Likes")
+gateway.modify_tag("Likes","PrintNode")
+gateway.delete_tag("Likes")
 print(gateway.account.tags)
 
 '''
@@ -317,7 +317,7 @@ Results:
 ### Account creation
 https://www.printnode.com/docs/api/curl/#account-creation
 
-#### CreateAccount(firstname, lastname, email, password, creator_ref=None, api_keys=None, tags=None)
+#### create_account(firstname, lastname, email, password, creator_ref=None, api_keys=None, tags=None)
 Arguments must be passed by keyword.
 Creates an account with the specified values. The last three are optional.
 
@@ -325,7 +325,7 @@ Creates an account with the specified values. The last three are optional.
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-new_account = gateway.CreateAccount(
+new_account = gateway.create_account(
     firstname="A",
     lastname="Person",
     password="password",
@@ -334,7 +334,7 @@ new_account = gateway.CreateAccount(
     )
 new_account_gateway = Gateway(url='https://api.printnode.com',apikey='secretAPIKey',child_id=str(new_account["Account"]["id"]))
 print(new_account_gateway.account.firstname)
-new_account_gateway.DeleteAccount()
+new_account_gateway.delete_account()
 
 '''
 Results:
@@ -345,7 +345,7 @@ A
 ### Account deletion
 https://www.printnode.com/docs/api/curl/#account-deletion
 
-#### DeleteAccount()
+#### delete_account()
 Returns `None` for a successful empty response, including `204 No Content`.
 Responses with a body still require a JSON content type and valid JSON; API
 errors are raised as before.
@@ -355,7 +355,7 @@ Deletes the child account that is currently authenticated. Accounts can only be 
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-new_account = gateway.CreateAccount(
+new_account = gateway.create_account(
     firstname="A",
     lastname="Person",
     password="password",
@@ -363,7 +363,7 @@ new_account = gateway.CreateAccount(
     tags={"Likes":"Something"}
     )
 new_account_gateway = Gateway(url='https://api.printnode.com',apikey='secretAPIKey',child_id=str(new_account["Account"]["id"]))
-new_account_gateway.DeleteAccount()
+new_account_gateway.delete_account()
 print(new_account["Account"]["id"] in gateway.account.child_accounts)
 
 '''
@@ -375,7 +375,7 @@ False
 ### Account modification
 https://www.printnode.com/docs/api/curl/#account-modification
 
-#### ModifyAccount(firstname=None, lastname=None, password=None, email=None, creator_ref=None)
+#### modify_account(firstname=None, lastname=None, password=None, email=None, creator_ref=None)
 Arguments must be passed by keyword; returns the updated `Account` model.
 Given one or more arguments, changes the account details specified by the arguments.
 
@@ -383,7 +383,7 @@ Given one or more arguments, changes the account details specified by the argume
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-new_account = gateway.CreateAccount(
+new_account = gateway.create_account(
     firstname="A",
     lastname="Person",
     password="password",
@@ -391,9 +391,9 @@ new_account = gateway.CreateAccount(
     tags={"Likes":"Something"}
     )
 new_account_gateway = Gateway(url='https://api.printnode.com',apikey='secretAPIKey',child_id=str(new_account["Account"]["id"]))
-new_account_gateway.ModifyAccount(firstname="B")
+new_account_gateway.modify_account(firstname="B")
 print(new_account_gateway.account.firstname)
-new_account_gateway.DeleteAccount()
+new_account_gateway.delete_account()
 
 '''
 Results:
@@ -409,7 +409,7 @@ Returns value of api-key specified by the argument.
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-new_account = gateway.CreateAccount(
+new_account = gateway.create_account(
     firstname="A",
     lastname="Person",
     password="password",
@@ -419,7 +419,7 @@ new_account = gateway.CreateAccount(
     )
 new_account_gateway = Gateway(url='https://api.printnode.com',apikey='secretAPIKey',child_id=str(new_account["Account"]["id"]))
 print(new_account_gateway.api_key("Production"))
-new_account_gateway.DeleteAccount()
+new_account_gateway.delete_account()
 
 '''
 Results:
@@ -427,14 +427,14 @@ example-api-key
 '''
 ```
 ### API Key Creation
-#### CreateApiKey(api_key)
+#### create_api_key(api_key)
 Creates an api-key with the api-key's reference given by the argument.
 
 ```python
 from printnode_community import Gateway
 
 gateway = Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-new_account = gateway.CreateAccount(
+new_account = gateway.create_account(
     firstname="A",
     lastname="Person",
     password="password",
@@ -443,9 +443,9 @@ new_account = gateway.CreateAccount(
     api_keys=["Production"]
     )
 new_account_gateway = Gateway(url='https://api.printnode.com',apikey='secretAPIKey',child_id=str(new_account["Account"]["id"]))
-new_account_gateway.CreateApiKey("Development")
+new_account_gateway.create_api_key("Development")
 print(new_account_gateway.account.api_keys)
-new_account_gateway.DeleteAccount()
+new_account_gateway.delete_account()
 
 '''
 Results:
@@ -453,14 +453,14 @@ Results:
 '''
 ```
 ### API Key Deletion
-#### DeleteApiKey(api_key)
+#### delete_api_key(api_key)
 Deletes api-key specified by the argument.
 
 ```python
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-new_account = gateway.CreateAccount(
+new_account = gateway.create_account(
     firstname="A",
     lastname="Person",
     password="password",
@@ -469,9 +469,9 @@ new_account = gateway.CreateAccount(
     api_keys=["Production"]
     )
 new_account_gateway = Gateway(url='https://api.printnode.com',apikey='secretAPIKey',child_id=str(new_account["Account"]["id"]))
-new_account_gateway.DeleteApiKey("Production")
+new_account_gateway.delete_api_key("Production")
 print(new_account_gateway.account.api_keys)
-new_account_gateway.DeleteAccount()
+new_account_gateway.delete_account()
 
 '''
 Results:
@@ -489,7 +489,7 @@ Generates a clientkey for the account.
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-new_account = gateway.CreateAccount(
+new_account = gateway.create_account(
     firstname="A",
     lastname="Person",
     password="password",
@@ -503,7 +503,7 @@ new_clientkey = new_account_gateway.clientkey(
     edition="printnode",
     version="4.7.2")
 print(new_clientkey)
-new_account_gateway.DeleteAccount()
+new_account_gateway.delete_account()
 
 '''
 Results:
@@ -540,13 +540,13 @@ windows
 ```
 
 ### Download client controlling
-#### ModifyClientDownloads(client_id, enabled)
+#### modify_client_downloads(client_id, enabled)
 Given a set of ids and either True or False, sets whether the clients are enabled or not. Returns the decoded API response (a list of modified download IDs, not `Client` models).
 ```python
 from printnode_community import Gateway
 
 gateway=Gateway(url='https://api.printnode.com',apikey='secretAPIKey')
-gateway.ModifyClientDownloads(11,False)
+gateway.modify_client_downloads(11,False)
 print(gateway.clients(client_ids=11)[0].enabled)
 
 '''
