@@ -29,11 +29,9 @@ Follow [Testing Standards](AGENTS.md#testing-standards).
 
 ## Compatibility
 
-Preserve the `printnode_community` import path. Breaking changes require an explicit pull request, changelog entry, and release note.
+Preserve the `printnode_community` import path. Say so in the pull request when a
+change breaks compatibility.
 
 ## Releases
 
-Releases are cut only from reviewed code that has passed CI. Prefer TestPyPI
-before first publishing under a new distribution name. It may
-be skipped when CI, build metadata checks, and release-tag guards are sufficient;
-see [RELEASE.md](RELEASE.md).
+Merges to `main` release automatically; see [Releases](README.md#releases).
