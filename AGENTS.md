@@ -54,9 +54,9 @@ which takes precedence over repository instructions.
 
 ## Release Standards
 
-- `publish.yml` releases every `main` commit whose CI passed and whose installed contents differ from PyPI's latest; `scripts/pypi_release_decision.py` picks the level from the code. Do not bump the version in `pyproject.toml`.
-- A change that alters behavior without changing the public API, and any deliberate minor or major release, needs a manual `publish.yml` run with the version.
-- PyPI's trusted publisher is bound to the workflow file name `publish.yml`, with any environment; keep that name.
+- The [release workflow](README.md#releases) uses the pinned shared PyPI decision and reports the version on pull requests.
+- For a deliberate release level, declare `version` in `pyproject.toml` in the pull request that needs it.
+- Keep the top-level `publish.yml` and its `pypi` environment for PyPI Trusted Publishing.
 - Preserve `printnode_community` as the import package.
 
 ## Local Verification
