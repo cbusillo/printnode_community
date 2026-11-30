@@ -52,11 +52,12 @@ and the complete CI requirement.
 
 After CI passes on `main`, `Publish to PyPI` uses the
 [shared release workflow](https://github.com/cbusillo/.github#python-package-releases)
-to compare the built wheel with PyPI's latest release. It releases installed
-changes as a patch or minor version, or as a major version for a breaking change
-after 1.0. To request a higher version, declare it in `pyproject.toml` in the same
-pull request as the installed change. The `PyPI release` notice in the pull
-request reports the version that would ship.
+to compare the built wheel with PyPI's latest release. To request a higher
+version, declare it in `pyproject.toml` in the same pull request as the installed
+change. The `PyPI release` notice reports the version that would ship.
+
+An explicit release can still run from `main` after CI passes. Supply a version
+higher than every version already on PyPI.
 
 The project publishes as `printnode_community` because the historical
 `PrintNodeApi` name stayed with upstream. PyPI treats `printnode-community` and

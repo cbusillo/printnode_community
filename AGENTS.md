@@ -56,7 +56,7 @@ which takes precedence over repository instructions.
 
 - The [release workflow](README.md#releases) uses the pinned shared PyPI decision and reports the version on pull requests.
 - For a deliberate release level, declare `version` in `pyproject.toml` in the pull request that needs it.
-- PyPI's trusted publisher is bound to `publish.yml` and the `pypi` environment.
+- Keep the top-level `publish.yml` and its `pypi` environment for PyPI Trusted Publishing.
 - Preserve `printnode_community` as the import package.
 
 ## Local Verification
