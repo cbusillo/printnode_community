@@ -18,6 +18,7 @@ def safe_tuple_populate(tuple_class, fields, defaults={}):
     assert isinstance(defaults, dict)
 
     fk = set(fields.keys())
+    # noinspection PyProtectedMember
     tk = set(tuple_class._fields)
 
     # add in missing fields using defaults if present
@@ -28,6 +29,7 @@ def safe_tuple_populate(tuple_class, fields, defaults={}):
     for key in (fk - tk):
         fields.pop(key)
 
+    # noinspection PyArgumentList
     return tuple_class(**fields)
 
 
@@ -102,31 +104,35 @@ class ModelFactory:
         fields = self._underscore_keys(state_dict)
         return safe_tuple_populate(State, fields)
 
-    def _underscore_keys(self, input_dict):
+    @staticmethod
+    def _underscore_keys(input_dict):
         return {
             camel_to_underscore(k): v
             for k, v in input_dict.items()}
 
-    def _rename_field(self, obj_dict, old_name, new_name):
+    @staticmethod
+    def _rename_field(obj_dict, old_name, new_name):
         if old_name not in obj_dict:
             return
         assert new_name not in obj_dict
         obj_dict[new_name] = obj_dict[old_name]
         del obj_dict[old_name]
 
-    def _create_nested_model(self, fields, field_name, factory):
+    @staticmethod
+    def _create_nested_model(fields, field_name, factory):
         if field_name in fields and fields[field_name] is not None:
             fields[field_name] = factory(fields[field_name])
 
-    def _map(self, f, iter):
-        return list(map(f, iter))
+    @staticmethod
+    def _map(f, items):
+        return list(map(f, items))
 
 
 class Model:
     pass
 
 
-Account = namedtuple('Account', [
+_AccountFields = namedtuple('Account', [
     'id',
     'firstname',
     'lastname',
@@ -146,11 +152,11 @@ Account = namedtuple('Account', [
     'permissions'])
 
 
-class Account(Account, Model):
+class Account(_AccountFields, Model):
     pass
 
 
-Computer = namedtuple('Computer', [
+_ComputerFields = namedtuple('Computer', [
     'id',
     'name',
     'inet',
@@ -161,11 +167,11 @@ Computer = namedtuple('Computer', [
     'state'])
 
 
-class Computer(Computer, Model):
+class Computer(_ComputerFields, Model):
     pass
 
 
-Printer = namedtuple('Printer', [
+_PrinterFields = namedtuple('Printer', [
     'id',
     'computer',
     'name',
@@ -176,11 +182,11 @@ Printer = namedtuple('Printer', [
     'state'])
 
 
-class Printer(Printer, Model):
+class Printer(_PrinterFields, Model):
     pass
 
 
-PrintJob = namedtuple('PrintJob', [
+_PrintJobFields = namedtuple('PrintJob', [
     'id',
     'printer',
     'title',
@@ -195,10 +201,10 @@ PrintJob = namedtuple('PrintJob', [
     'state'])
 
 
-class PrintJob(PrintJob, Model):
+class PrintJob(_PrintJobFields, Model):
     pass
 
-Scale = namedtuple('Scale', [
+_ScaleFields = namedtuple('Scale', [
     'measurement',
     'mass',
     'product',
@@ -215,10 +221,10 @@ Scale = namedtuple('Scale', [
     'ntp_offset'])
 
 
-class Scale(Scale, Model):
+class Scale(_ScaleFields, Model):
     pass
 
-Client = namedtuple('Client', [
+_ClientFields = namedtuple('Client', [
     'id',
     'enabled',
     'edition',
@@ -232,10 +238,10 @@ Client = namedtuple('Client', [
     ])
 
 
-class Client(Client, Model):
+class Client(_ClientFields, Model):
     pass
 
-Download = namedtuple('Download', [
+_DownloadFields = namedtuple('Download', [
     'edition',
     'version',
     'os',
@@ -247,10 +253,10 @@ Download = namedtuple('Download', [
     ])
 
 
-class Download(Download, Model):
+class Download(_DownloadFields, Model):
     pass
 
-State = namedtuple('State', [
+_StateFields = namedtuple('State', [
     'print_job_id',
     'state',
     'message',
@@ -261,10 +267,10 @@ State = namedtuple('State', [
     ])
 
 
-class State(State, Model):
+class State(_StateFields, Model):
     pass
 
-Capabilities = namedtuple('Capabilities', [
+_CapabilitiesFields = namedtuple('Capabilities', [
     'bins',
     'collate',
     'copies',
@@ -280,5 +286,5 @@ Capabilities = namedtuple('Capabilities', [
     ])
 
 
-class Capabilities(Capabilities, Model):
+class Capabilities(_CapabilitiesFields, Model):
     pass

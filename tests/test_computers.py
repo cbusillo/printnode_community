@@ -164,6 +164,7 @@ def test_get_printer_by_id_returns_single_printer():
     result = computers.get_printers(printer=200)
 
     assert auth.get_calls == ['/printers/200']
+    assert isinstance(result, Printer)
     assert result.id == 200
 
 
@@ -176,7 +177,7 @@ def test_get_printer_by_model_instance_returns_single_printer():
 
     result = computers.get_printers(printer=printer)
 
-    assert isinstance(printer, Printer)
+    assert isinstance(result, Printer)
     assert auth.get_calls == ['/printers/200']
     assert result.id == 200
 

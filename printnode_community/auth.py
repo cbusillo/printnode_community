@@ -1,6 +1,7 @@
 import json
 import os
 import re
+from collections.abc import Callable
 
 import requests
 
@@ -66,7 +67,7 @@ class Auth:
     def delete(self, endpoint, request_headers=None):
         return self._request(requests.delete, endpoint, None, request_headers)
 
-    def _request(self, method, endpoint, fields=None, request_headers=None):
+    def _request(self, method: Callable[..., requests.Response], endpoint, fields=None, request_headers=None):
         # request handling
 
         # :param method      - requests.(get/post/patch/delete)
@@ -123,7 +124,8 @@ class Auth:
         else:
             raise Exception('status code: ' + str(response.status_code))
 
-    def _is_hundreth(self, hundreth, number):
+    @staticmethod
+    def _is_hundreth(hundreth, number):
         pattern = str(hundreth) + r'\d{2,}'
         return bool(re.match(pattern, str(number)))
 
