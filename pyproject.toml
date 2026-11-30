@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "printnode_community"
-version = "0.3.0"
+version = "1.0.0"
 description = "Community-maintained Python client for PrintNode's API"
 readme = "README.md"
 requires-python = ">=3.10"
