@@ -50,9 +50,15 @@ and the complete CI requirement.
 
 ### Releases
 
-Maintained releases are published to PyPI from reviewed release tags. See
-[RELEASE.md](https://github.com/cbusillo/printnode_community/blob/HEAD/RELEASE.md) for the release process and TestPyPI/PyPI workflow
-requirements.
+Releases publish automatically. After CI passes on `main`, the `Publish to PyPI`
+workflow compares the built wheel with PyPI's latest release and publishes only
+when what users install has changed: a minor version for a public API change or
+a raised Python floor (a major one from 1.0), otherwise a patch. A deliberate
+minor or major release is a manual run of that workflow with the version.
+
+The project publishes as `printnode_community` because the historical
+`PrintNodeApi` name stayed with upstream. PyPI treats `printnode-community` and
+`printnode_community` as the same project.
 
 ### Getting Started
 

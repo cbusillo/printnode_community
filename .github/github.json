@@ -5,7 +5,6 @@
     "index": "README.md",
     "agentInstructions": "AGENTS.md",
     "overview": "README.md",
-    "release": "RELEASE.md",
     "testing": "tests/README.md",
     "packageManifest": "pyproject.toml",
     "lockfile": "uv.lock"
@@ -38,7 +37,7 @@
   },
   "importantWorkflows": [
     "CI",
-    "Publish"
+    "Publish to PyPI"
   ],
   "prWorkflow": {
     "mergeMethod": "merge",
