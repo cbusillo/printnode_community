@@ -11,5 +11,3 @@ from .auth import (
     ConnectionError,
     HttpError,
     RequestError)
-
-_RELEASE_PREVIEW_PROBE = True
