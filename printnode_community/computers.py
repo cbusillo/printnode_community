@@ -59,7 +59,7 @@ class Computers:
 
         return states
 
-    def get_printers(self, computer=None, printer=None, limit=None, after=None, dir=None):
+    def get_printers(self, computer=None, printer=None, limit=None, after=None, dir=None) -> list[Printer] | Printer:
         """queries API for printers.
         the printer argument can be:
         * id of the printer, in which case a single printer is returned
@@ -117,11 +117,10 @@ class Computers:
                 printers = self.get_printers(
                     computer=computer,
                     printer=printer)
-                if self._is_multi_query(printer):
-                    if len(printers) == 0:
-                        return []
-                else:
+                if isinstance(printers, Printer):
                     printers = [printers]
+                elif len(printers) == 0:
+                    return []
                 printer_ids = [p.id for p in printers]
                 printer_url = ','.join(map(str, printer_ids))
                 url = '/printers/{}/printjobs'.format(printer_url)
@@ -229,7 +228,8 @@ class Computers:
     def _get_printjob_id(self, printjob):
         return self._get_model_id(printjob, PrintJob)
 
-    def _get_model_id(self, model, model_type):
+    @staticmethod
+    def _get_model_id(model, model_type):
         if isinstance(model, int):
             return model
         elif isinstance(model, model_type):
@@ -237,7 +237,8 @@ class Computers:
         else:
             raise TypeError(str(type(model)))
 
-    def _is_multi_query(self, obj):
+    @staticmethod
+    def _is_multi_query(obj):
         if obj is None:
             return True
         elif isinstance(obj, int):
@@ -249,7 +250,8 @@ class Computers:
         else:
             raise TypeError('type "{}" unsupported'.format(type(obj)))
 
-    def _create_pagination_params(self, limit, after, dir):
+    @staticmethod
+    def _create_pagination_params(limit, after, page_direction):
         params = []
         if limit is not None:
             if isinstance(limit, int):
@@ -261,10 +263,11 @@ class Computers:
                 params.append('after={}'.format(after))
             else:
                 raise TypeError('after: "{}"'.format(type(after)))
-        if dir is not None:
-            if dir == 'asc' or dir == 'desc':
-                params.append('dir={}'.format(dir))
+        if page_direction is not None:
+            if page_direction == 'asc' or page_direction == 'desc':
+                params.append('dir={}'.format(page_direction))
             else:
                 raise TypeError("dir must equal 'asc' or 'desc'")
         if len(params) > 0:
             return '&'.join(params)
+        return None
