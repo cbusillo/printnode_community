@@ -162,7 +162,7 @@ class NetworkError(RuntimeError):
     pass
 
 
-class TimeoutError(NetworkError):
+class NetworkTimeoutError(NetworkError):
     pass
 
 
@@ -170,7 +170,7 @@ class TooManyRedirectsError(NetworkError):
     pass
 
 
-class ConnectionError(NetworkError):
+class NetworkConnectionError(NetworkError):
     pass
 
 
@@ -185,10 +185,10 @@ class RequestError(NetworkError):
 class rewrite_requests_error:
 
     mapping = {
-        requests.Timeout: TimeoutError,
+        requests.Timeout: NetworkTimeoutError,
         requests.TooManyRedirects: TooManyRedirectsError,
         requests.HTTPError: HttpError,
-        requests.ConnectionError: ConnectionError}
+        requests.ConnectionError: NetworkConnectionError}
 
     def __enter__(self):
         pass

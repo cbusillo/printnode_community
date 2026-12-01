@@ -32,7 +32,7 @@ def test_get_computers_lists_all_with_pagination():
         '/computers?limit=10&after=20&dir=desc': [computer_payload()],
     })
 
-    result = computers.get_computers(limit=10, after=20, dir='desc')
+    result = computers.get_computers(limit=10, after=20, direction='desc')
 
     assert auth.get_calls == ['/computers?limit=10&after=20&dir=desc']
     assert [computer.name for computer in result] == ['Office Computer']
@@ -117,7 +117,7 @@ def test_gateway_empty_computers_do_not_request_or_submit_jobs(
         assert gateway.printjobs(computer=computer, printer='Shipping Printer') == []
     else:
         with pytest.raises(LookupError, match='printer not found'):
-            gateway.PrintJob(computer=computer, printer='Shipping Printer',
+            gateway.submit_printjob(computer=computer, printer='Shipping Printer',
                              uri='https://example.com/file.pdf')
     assert calls == [Gateway.URL + '/computers']
 
@@ -321,7 +321,7 @@ def test_submit_printjob_reports_multiple_matching_printer_ids():
 @pytest.mark.parametrize('kwargs,error', [
     ({'limit': '10'}, TypeError),
     ({'after': '20'}, TypeError),
-    ({'dir': 'sideways'}, TypeError),
+    ({'direction': 'sideways'}, TypeError),
 ])
 def test_pagination_params_validate_inputs(kwargs, error):
     computers, _auth = make_computers()

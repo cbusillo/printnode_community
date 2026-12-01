@@ -6,13 +6,14 @@ import requests
 from printnode_community.auth import (
     Auth,
     ClientError,
-    ConnectionError,
+    NetworkConnectionError,
+    NetworkTimeoutError,
     RequestError,
     ServerError,
-    TimeoutError,
     TooManyRequests,
+    Unauthorized,
 )
-from printnode_community.gateway import Gateway, Unauthorized
+from printnode_community.gateway import Gateway
 
 API_ADDRESS = 'https://api.printnode.com'
 API_KEY = 'test-api-key'
@@ -108,7 +109,7 @@ def test_gateway_delete_account_accepts_empty_success(
         return response
 
     monkeypatch.setattr('printnode_community.auth.requests.delete', fake_delete)
-    assert Gateway(apikey=API_KEY, child_id='123').DeleteAccount() is None
+    assert Gateway(apikey=API_KEY, child_id='123').delete_account() is None
     assert len(calls) == 1
     assert calls[0].url == API_ADDRESS + '/account'
 
@@ -129,7 +130,7 @@ def test_gateway_delete_account_preserves_response_validation(
     monkeypatch.setattr('printnode_community.auth.requests.delete', lambda **kwargs: response)
 
     with pytest.raises(error):
-        Gateway(apikey=API_KEY, child_id='123').DeleteAccount()
+        Gateway(apikey=API_KEY, child_id='123').delete_account()
 
 
 @pytest.mark.parametrize('kwargs,expected_auth,expected_headers', [
@@ -332,9 +333,9 @@ def test_request_raises_for_unexpected_status_code(monkeypatch):
 
 
 @pytest.mark.parametrize('request_error,expected_error', [
-    (requests.Timeout('slow'), TimeoutError),
-    (requests.ReadTimeout('read timeout'), TimeoutError),
-    (requests.ConnectionError('offline'), ConnectionError),
+    (requests.Timeout('slow'), NetworkTimeoutError),
+    (requests.ReadTimeout('read timeout'), NetworkTimeoutError),
+    (requests.ConnectionError('offline'), NetworkConnectionError),
     (requests.RequestException('broken'), RequestError),
 ])
 def test_request_rewrites_requests_exceptions(

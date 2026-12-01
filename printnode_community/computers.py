@@ -9,9 +9,9 @@ class Computers:
         self._auth = auth
         self._factory = factory
 
-    def get_computers(self, computer=None, limit=None, after=None, dir=None):
+    def get_computers(self, computer=None, limit=None, after=None, direction=None):
 
-        params = self._create_pagination_params(limit, after, dir)
+        params = self._create_pagination_params(limit, after, direction)
 
         if self._is_multi_query(computer):
             url = '/computers'
@@ -47,11 +47,11 @@ class Computers:
         scales = self._factory.create_scales(self._auth.get(url))
         return scales
 
-    def get_states(self, pjob_set=None, limit=None, after=None, dir=None):
+    def get_states(self, pjob_set=None, limit=None, after=None, direction=None):
 
         pjob_set = str(pjob_set)+"/" if pjob_set else ""
         url = "/printjobs/"+pjob_set+"states"
-        params = self._create_pagination_params(limit, after, dir)
+        params = self._create_pagination_params(limit, after, direction)
         if params is not None:
             url = url + '?' + params
         states = self._factory.create_states_map(
@@ -59,7 +59,7 @@ class Computers:
 
         return states
 
-    def get_printers(self, computer=None, printer=None, limit=None, after=None, dir=None) -> list[Printer] | Printer:
+    def get_printers(self, computer=None, printer=None, limit=None, after=None, direction=None) -> list[Printer] | Printer:
         """queries API for printers.
         the printer argument can be:
         * id of the printer, in which case a single printer is returned
@@ -74,7 +74,7 @@ class Computers:
         that doesn't exist
         """
 
-        params = self._create_pagination_params(limit, after, dir)
+        params = self._create_pagination_params(limit, after, direction)
 
         if self._is_multi_query(printer):
             computer_ids = ','.join(map(str, self._get_computer_ids(computer)))
@@ -100,8 +100,8 @@ class Computers:
                 raise LookupError('no printer with ID {}'.format(printer_id))
             return printers[0]
 
-    def get_printjobs(self, computer=None, printer=None, printjob=None, limit=None, after=None, dir=None):
-        params = self._create_pagination_params(limit, after, dir)
+    def get_printjobs(self, computer=None, printer=None, printjob=None, limit=None, after=None, direction=None):
+        params = self._create_pagination_params(limit, after, direction)
 
         if self._is_multi_query(printjob):
             if computer is None and printer is None:
@@ -267,7 +267,7 @@ class Computers:
             if page_direction == 'asc' or page_direction == 'desc':
                 params.append('dir={}'.format(page_direction))
             else:
-                raise TypeError("dir must equal 'asc' or 'desc'")
+                raise TypeError("direction must equal 'asc' or 'desc'")
         if len(params) > 0:
             return '&'.join(params)
         return None

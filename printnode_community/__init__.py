@@ -6,8 +6,8 @@ from .auth import (
     TooManyRequests,
     ServerError,
     NetworkError,
-    TimeoutError,
+    NetworkTimeoutError,
     TooManyRedirectsError,
-    ConnectionError,
+    NetworkConnectionError,
     HttpError,
     RequestError)

@@ -11,7 +11,7 @@ def test_top_level_errors_are_the_ones_auth_raises():
     # if the package exports the same classes the request layer raises.
     for name in (
             'ApiError', 'ClientError', 'Unauthorized', 'TooManyRequests',
-            'ServerError', 'NetworkError', 'TimeoutError',
-            'TooManyRedirectsError', 'ConnectionError', 'HttpError',
+            'ServerError', 'NetworkError', 'NetworkTimeoutError',
+            'TooManyRedirectsError', 'NetworkConnectionError', 'HttpError',
             'RequestError'):
         assert getattr(printnode_community, name) is getattr(auth, name)
