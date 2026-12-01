@@ -21,7 +21,6 @@ CLAUDE.local.md
 .aider.tags.cache.*/
 
 .DS_Store
-.code/
 .venv/
 .pytest_cache/
 __pycache__/

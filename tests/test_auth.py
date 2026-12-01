@@ -4,6 +4,7 @@ import pytest
 import requests
 
 from printnode_community.auth import (
+    ApiError,
     Auth,
     ClientError,
     NetworkConnectionError,
@@ -14,6 +15,7 @@ from printnode_community.auth import (
     Unauthorized,
 )
 from printnode_community.gateway import Gateway
+from tests.test_model import account_payload
 
 API_ADDRESS = 'https://api.printnode.com'
 API_KEY = 'test-api-key'
@@ -36,23 +38,7 @@ def test_gateway(monkeypatch):
         assert auth == (API_KEY, '')
         assert headers == {}
         assert kwargs == {}
-        return FakeResponse(200, {
-            'id': 123,
-            'firstname': 'Ada',
-            'lastname': 'Lovelace',
-            'email': 'ada@example.com',
-            'canCreateSubAccounts': False,
-            'creatorEmail': None,
-            'creatorRef': None,
-            'childAccounts': [],
-            'credits': 0,
-            'numComputers': 0,
-            'totalPrints': 0,
-            'versions': [],
-            'connected': False,
-            'tags': {},
-            'state': 'active',
-        })
+        return FakeResponse(200, account_payload())
 
     monkeypatch.setattr('printnode_community.auth.requests.get', fake_get)
 
@@ -61,7 +47,7 @@ def test_gateway(monkeypatch):
 
 
 def test_gateway_handles_unauthentication(monkeypatch):
-    def fake_get(url, auth, headers, **kwargs):
+    def fake_get(**_request):
         return FakeResponse(401, {
             'code': 'BadRequest',
             'message': 'API Key not found',
@@ -74,12 +60,12 @@ def test_gateway_handles_unauthentication(monkeypatch):
         email='fake@omlet.co.uk',
         password='helloworld')
     with pytest.raises(Unauthorized):
-        gateway.account
+        _ = gateway.account
 
 
 @pytest.mark.parametrize('child_id', [123, '123'])
 def test_gateway_child_id_prepares_valid_http_header(monkeypatch, child_id):
-    def fake_get(url, auth, headers, **kwargs):
+    def fake_get(url, auth, headers, **_other_args):
         prepared = requests.Request('GET', url, auth=auth, headers=headers).prepare()
         assert prepared.headers['X-Child-Account-By-Id'] == '123'
         response = requests.Response()
@@ -98,7 +84,7 @@ def test_gateway_delete_account_accepts_empty_success(
         monkeypatch, status_code, content_type):
     calls = []
 
-    def fake_delete(url, auth, headers, **kwargs):
+    def fake_delete(url, auth, headers, **_other_args):
         prepared = requests.Request('DELETE', url, auth=auth, headers=headers).prepare()
         calls.append(prepared)
         response = requests.Response()
@@ -190,61 +176,57 @@ def test_auth_modes_send_expected_auth_and_headers(
 def test_post_serializes_fields_without_mutating_headers(monkeypatch):
     calls = []
 
-    def fake_post(url, auth, headers, **other_args):
-        calls.append({
-            'url': url,
-            'auth': auth,
-            'headers': headers,
-            'other_args': other_args,
-        })
+    def fake_post(**request):
+        calls.append(request)
         return FakeResponse(200, {'created': True})
 
     monkeypatch.setattr('printnode_community.auth.requests.post', fake_post)
-    headers = {'X-Custom': 'value'}
+    request_headers = {'X-Custom': 'value'}
     fields = {'title': 'Example', 'qty': 2}
 
     result = Auth(url=API_ADDRESS, apikey=API_KEY).post(
         '/printjobs',
         fields=fields,
-        request_headers=headers)
+        request_headers=request_headers)
 
     assert result == {'created': True}
-    assert headers == {'X-Custom': 'value'}
+    assert request_headers == {'X-Custom': 'value'}
     assert calls[0]['headers'] == {'X-Custom': 'value'}
-    assert json.loads(calls[0]['other_args']['data']) == fields
+    assert json.loads(calls[0]['data']) == fields
 
 
 def test_post_with_no_fields_omits_request_body(monkeypatch):
     calls = []
 
-    def fake_post(url, auth, headers, **other_args):
-        calls.append(other_args)
+    def fake_post(**request):
+        calls.append(request)
         return FakeResponse(200, {'created': True})
 
     monkeypatch.setattr('printnode_community.auth.requests.post', fake_post)
 
     Auth(url=API_ADDRESS, apikey=API_KEY).post('printjobs')
 
-    assert calls == [{}]
+    assert len(calls) == 1
+    assert 'data' not in calls[0]
 
 
 def test_patch_adds_json_content_type_without_mutating_headers(monkeypatch):
     calls = []
 
-    def fake_patch(url, auth, headers, **other_args):
-        calls.append({'headers': headers, 'other_args': other_args})
+    def fake_patch(**request):
+        calls.append(request)
         return FakeResponse(200, {'updated': True})
 
     monkeypatch.setattr('printnode_community.auth.requests.patch', fake_patch)
-    headers = {'X-Custom': 'value'}
+    request_headers = {'X-Custom': 'value'}
 
     result = Auth(url=API_ADDRESS, clientkey='client-key').patch(
         'account',
         fields={'firstname': 'Ada'},
-        request_headers=headers)
+        request_headers=request_headers)
 
     assert result == {'updated': True}
-    assert headers == {'X-Custom': 'value'}
+    assert request_headers == {'X-Custom': 'value'}
     assert calls[0]['headers'] == {
         'X-Custom': 'value',
         'X-Auth-With-Client-Key': 'API',
@@ -257,8 +239,8 @@ def test_sslcert_is_used_as_verify_path(monkeypatch, tmp_path):
     cert_path.write_text('certificate')
     calls = []
 
-    def fake_delete(url, auth, headers, **other_args):
-        calls.append(other_args)
+    def fake_delete(**request):
+        calls.append(request)
         return FakeResponse(200, {'deleted': True})
 
     monkeypatch.setattr('printnode_community.auth.requests.delete', fake_delete)
@@ -266,7 +248,8 @@ def test_sslcert_is_used_as_verify_path(monkeypatch, tmp_path):
     Auth(url=API_ADDRESS, apikey=API_KEY, sslcert=str(cert_path)).delete(
         'printjobs/123')
 
-    assert calls == [{'verify': str(cert_path)}]
+    assert len(calls) == 1
+    assert calls[0]['verify'] == str(cert_path)
 
 
 def test_missing_sslcert_raises_file_not_found():
@@ -282,7 +265,7 @@ def test_missing_sslcert_raises_file_not_found():
 ])
 def test_request_maps_api_error_status_codes(
         monkeypatch, status_code, error_type):
-    def fake_get(url, auth, headers, **other_args):
+    def fake_get(**_request):
         return FakeResponse(status_code, {
             'code': 'ExampleError',
             'message': 'Something went wrong',
@@ -294,14 +277,16 @@ def test_request_maps_api_error_status_codes(
     with pytest.raises(error_type) as error:
         Auth(url=API_ADDRESS, apikey=API_KEY).get('whoami')
 
-    assert error.value.status_code == status_code
-    assert error.value.code == 'ExampleError'
-    assert error.value.message == 'Something went wrong'
-    assert error.value.uid == 'error-uid'
+    api_error = error.value
+    assert isinstance(api_error, ApiError)
+    assert api_error.status_code == status_code
+    assert api_error.code == 'ExampleError'
+    assert api_error.message == 'Something went wrong'
+    assert api_error.uid == 'error-uid'
 
 
 def test_request_rejects_non_json_response(monkeypatch):
-    def fake_get(url, auth, headers, **other_args):
+    def fake_get(**_request):
         return FakeResponse(200, 'not json', content_type='text/html')
 
     monkeypatch.setattr('printnode_community.auth.requests.get', fake_get)
@@ -311,7 +296,7 @@ def test_request_rejects_non_json_response(monkeypatch):
 
 
 def test_request_accepts_json_content_type_with_charset(monkeypatch):
-    def fake_get(url, auth, headers, **other_args):
+    def fake_get(**_request):
         return FakeResponse(
             200,
             {'ok': True},
@@ -323,7 +308,7 @@ def test_request_accepts_json_content_type_with_charset(monkeypatch):
 
 
 def test_request_raises_for_unexpected_status_code(monkeypatch):
-    def fake_get(url, auth, headers, **other_args):
+    def fake_get(**_request):
         return FakeResponse(302, {'redirect': True})
 
     monkeypatch.setattr('printnode_community.auth.requests.get', fake_get)
@@ -340,7 +325,7 @@ def test_request_raises_for_unexpected_status_code(monkeypatch):
 ])
 def test_request_rewrites_requests_exceptions(
         monkeypatch, request_error, expected_error):
-    def fake_get(url, auth, headers, **other_args):
+    def fake_get(**_request):
         raise request_error
 
     monkeypatch.setattr('printnode_community.auth.requests.get', fake_get)
