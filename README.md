@@ -71,14 +71,12 @@ an API method sends an HTTP request. The examples use placeholder credentials
 and illustrative results. Account, tag, API-key, download-control and print-job mutations change
 the authenticated account; run them only against an account you intend to change.
 
-```python
-from printnode_community import Gateway
-my_account_gateway = Gateway(apikey='my_api_key')
-```
-
 After creating a Gateway, you can access any requests as such:
 
 ```python
+from printnode_community import Gateway
+
+my_account_gateway = Gateway(apikey='my_api_key')
 my_account_id = my_account_gateway.account.id
 new_tag = my_account_gateway.modify_tag("Likes","PrintNode")
 ```
@@ -87,6 +85,8 @@ new_tag = my_account_gateway.modify_tag("Likes","PrintNode")
 
 You can authenticate in 2 ways other than using an api-key:
 ```python
+from printnode_community import Gateway
+
 Gateway(email='email',password='password')
 Gateway(clientkey='ckey')
 ```
@@ -97,6 +97,8 @@ Pass `child_id` as an integer or a string; integer IDs are serialized as HTTP
 header strings.
 
 ```python
+from printnode_community import Gateway
+
 Gateway(apikey='api-key',child_email='c_email')
 Gateway(apikey='api-key',child_ref='c_creator_ref')
 Gateway(apikey='api-key',child_id='123')

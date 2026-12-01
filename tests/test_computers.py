@@ -86,7 +86,7 @@ def test_get_printers_for_computer_builds_expected_url():
 def test_gateway_empty_computers_return_no_printers(monkeypatch, computer, printer):
     calls = []
 
-    def fake_get(url, **kwargs):
+    def fake_get(url, **_request):
         calls.append(url)
         assert url == Gateway.URL + '/computers'
         payload = [] if computer is None else [computer_payload(name='Other Computer')]
@@ -104,7 +104,7 @@ def test_gateway_empty_computers_do_not_request_or_submit_jobs(
         monkeypatch, computer, operation):
     calls = []
 
-    def fake_get(url, **kwargs):
+    def fake_get(url, **_request):
         calls.append(url)
         assert url == Gateway.URL + '/computers'
         return FakeResponse(200, [])
@@ -118,7 +118,7 @@ def test_gateway_empty_computers_do_not_request_or_submit_jobs(
     else:
         with pytest.raises(LookupError, match='printer not found'):
             gateway.submit_printjob(computer=computer, printer='Shipping Printer',
-                             uri='https://example.com/file.pdf')
+                                    uri='https://example.com/file.pdf')
     assert calls == [Gateway.URL + '/computers']
 
 
@@ -130,7 +130,7 @@ def test_gateway_matching_computers_keep_printer_lookup(monkeypatch, computer):
         Gateway.URL + '/computers/100/printers?limit=5': [printer_payload(id=200)],
     }
 
-    def fake_get(url, **kwargs):
+    def fake_get(url, **_request):
         calls.append(url)
         return FakeResponse(200, responses[url])
 

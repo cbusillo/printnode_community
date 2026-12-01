@@ -8,6 +8,28 @@ from printnode_community.model import (
 )
 
 
+def account_payload(**overrides):
+    payload = {
+        'id': 123,
+        'firstname': 'Ada',
+        'lastname': 'Lovelace',
+        'email': 'ada@example.com',
+        'canCreateSubAccounts': False,
+        'creatorEmail': None,
+        'creatorRef': None,
+        'childAccounts': [],
+        'credits': 0,
+        'numComputers': 0,
+        'totalPrints': 0,
+        'versions': [],
+        'connected': False,
+        'tags': {},
+        'state': 'active',
+    }
+    payload.update(overrides)
+    return payload
+
+
 def computer_payload(**overrides):
     payload = {
         'id': 100,
@@ -99,23 +121,7 @@ def test_safe_tuple_populate_ignores_extra_fields_and_defaults_missing_fields():
 
 
 def test_create_account_defaults_optional_collections():
-    account = ModelFactory().create_account({
-        'id': 123,
-        'firstname': 'Ada',
-        'lastname': 'Lovelace',
-        'email': 'ada@example.com',
-        'canCreateSubAccounts': False,
-        'creatorEmail': None,
-        'creatorRef': None,
-        'childAccounts': [],
-        'credits': 0,
-        'numComputers': 0,
-        'totalPrints': 0,
-        'versions': [],
-        'connected': False,
-        'tags': {},
-        'state': 'active',
-    })
+    account = ModelFactory().create_account(account_payload())
 
     assert account.api_keys == []
     assert account.permissions == []
