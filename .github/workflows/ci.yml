@@ -68,13 +68,8 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-
       - name: Install dependencies
-        run: uv sync --locked --python 3.14
+        run: uv sync --locked
 
       - name: Build artifacts
         run: uv build
