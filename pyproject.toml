@@ -45,8 +45,6 @@ Issues = "https://github.com/cbusillo/printnode_community/issues"
 [dependency-groups]
 dev = [
     "build>=1.2.2.post1",
-    "griffe>=2.4.1 ; python_full_version >= '3.11'",
-    "packaging>=26.2",
     "pytest>=8.3.5",
     "twine>=6.1.0",
 ]
